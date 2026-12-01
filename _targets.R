@@ -28,7 +28,7 @@ config_targets <- list(
   tar_target(
     name = p0_workflow_config,
     # The config package does not like to be used with library()
-    command = config::get(config = "local_mode")
+    command = config::get(config = Sys.getenv("R_CONFIG_ACTIVE", unset = "local_mode"))
   ),
   
   # A standardized system date from the start of the workflow to ensure that

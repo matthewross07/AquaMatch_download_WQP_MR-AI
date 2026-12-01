@@ -57,21 +57,13 @@ inventory_wqp <- function(grid, char_names, wqp_args = NULL, max_tries = 3){
   }) %>%
     bind_rows()
   
-  # Skip site metadata query when grid cell has no records
-  if (nrow(wqp_inventory) == 0) {
-    return(wqp_inventory %>%
-             mutate(HorizontalCoordinateReferenceSystemDatumName = character()))
-  }
-  
   # Fetch missing CRS information from WQP. Note that an empty query will not
   # contain CRS information. In the event that the lines below throw an error, 
   # "Column `HorizontalCoordinateReferenceSystemDatumName` doesn't exist", return
   # an empty data frame for the site location metadata. 
   site_location_metadata <- tryCatch(
-    whatWQPsites(bBox = c(bbox$xmin, bbox$ymin, bbox$xmax, bbox$ymax),
-                 characteristicName = char_names) %>%
+    whatWQPsites(bBox = c(bbox$xmin, bbox$ymin, bbox$xmax, bbox$ymax)) %>%
       select(MonitoringLocationIdentifier, HorizontalCoordinateReferenceSystemDatumName) %>%
-      distinct(MonitoringLocationIdentifier, .keep_all = TRUE) %>%
       filter(MonitoringLocationIdentifier %in% wqp_inventory$MonitoringLocationIdentifier),
     error = function(e){
       data.frame(MonitoringLocationIdentifier = character(), 

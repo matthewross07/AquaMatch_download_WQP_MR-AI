@@ -30,3 +30,17 @@ In general, `src/` folders in this repository contain source code for customized
 Documentation of the entire AquaMatch process from download to harmonization is available in the form of a {bookdown} document in the second repository, [AquaMatch_harmonize_WQP](https://github.com/ROSSyndicate/AquaMatch_harmonize_WQP).
 
 If the `run.R` script has been used to generate the current pipeline version, you can find an html file with the current network diagram for the pipeline in `out/current_visnetwork.html`.
+
+#### Reproducing the phycocyanin run
+
+This repository holds the WQP inventory and download workflow (`local_mode` writes to `../drive_mirror/aquamatch_download_wqp/`). The stable phycocyanin snapshot (`p2_wqp_data_aoi_phyco_anon_20261120.feather`) is not tracked in git and must sit in `../drive_mirror/` beside the repositories for the downstream harmonize and documentation runs.
+
+- Archive location for `drive_mirror/`: [OWNER TO ADD ARCHIVE LINK/DOI]
+
+Do **not** rerun this pipeline against an existing `stable` snapshot: the live Water Quality Portal changes continuously, so a new download cannot reproduce the 2026-11-20 snapshot, and `export_single_file()` in `local_mode` now stops rather than overwriting an existing stable file. In `local_mode`, `p0_param_groups_select` is restricted to `"phycocyanin"`, so a bare `tar_make()` or `run.R` only runs phycocyanin targets.
+
+#### Differences from upstream that must not be merged as-is
+
+- `_targets.R` and `run.R` default `R_CONFIG_ACTIVE` to `"local_mode"` when unset.
+- `_targets.R` (`p0_param_groups_select`) selects only `"phycocyanin"`.
+- Local-mirror (`local_drive`) code paths in `_targets.R`, `run.R`, `config.yml`, `1_inventory/src/export_single_file.R`, `2_download/src/get_file_ids.R`, and `src/check_drive_download_paths.R`.

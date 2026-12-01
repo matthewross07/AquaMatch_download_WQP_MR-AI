@@ -53,7 +53,10 @@ export_single_file <- function(target, drive_path, stable, google_email,
         stable_dir,
         paste0(target_string, "_", gsub("-", "", date_stamp), extension)
       )
-      file.copy(from = out_path, to = stable_path, overwrite = TRUE)
+      if (file.exists(stable_path)) {
+        stop(sprintf("Refusing to overwrite existing stable snapshot: %s", stable_path))
+      }
+      file.copy(from = out_path, to = stable_path, overwrite = FALSE)
     }
     return(out_path)
   }
